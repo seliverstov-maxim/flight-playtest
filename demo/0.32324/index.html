@@ -1,0 +1,269 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Последний рейс · Борт 003 · 0.32324</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#111412;font:14px system-ui;color:#eee;overflow:hidden;font-variant-numeric:tabular-nums}canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+#layer{position:fixed;inset:0;background:#060b0d45;display:grid;align-items:end;justify-items:center;padding-bottom:5vh;overflow:auto}
+main{width:min(97vw,740px);background:#0b1115eb;border:1px solid #e6fff533;padding:19px 24px;border-radius:8px;box-shadow:0 12px 50px #0005}
+header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+small,b,label{font:600 12px ui-monospace,monospace;letter-spacing:1px;color:#c4d2cc}small{color:#8edfc8}h1{font-size:23px;margin:9px 0 4px}p{margin:5px 0 12px;line-height:1.45;color:#d4dfde}
+button{color:#edf4ef;border:1px solid #fbfff837;border-radius:5px;background:#d2f6ff0b;padding:10px 15px;cursor:pointer;font:600 13px system-ui}
+button:disabled{opacity:.45}#go{background:#aef2dc;color:#0c1e19;border-color:#aef2dc}footer{margin-top:16px;justify-content:flex-start;gap:8px}
+#receipt{max-height:35vh;overflow:auto}td,th{padding:3px 16px 3px 0;text-align:left}#sent{font-size:12px}
+#pads{position:fixed;inset:0;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
+ --mint:#9fffe1;-webkit-tap-highlight-color:transparent}
+:where(#pads) button,.joystick{position:absolute;display:grid;place-content:center;justify-items:center;cursor:pointer;background:#081113cf;border-radius:50%;border:0;--edge:#d8e6e3;color:#f1faf6;font:600 var(--label) monospace;padding:0}
+#pads button:active{border-color:var(--mint)}
+.joystick{background:#08111388;cursor:grab}
+#aim{--edge:#a9ffe6;color:var(--mint)}
+.joystick>svg{width:var(--dial);height:var(--dial)}
+.joystick i{position:absolute;border-radius:50%;--edge:#defdf4;background:#31443dc2;display:grid;place-items:center}
+#aim i{background:#112e2bdb;--edge:currentColor}
+#aim i svg{width:var(--target);height:var(--target)}
+#zoom{background:transparent;border:0;color:var(--mint)}
+#zoom span{position:absolute;display:flex;align-items:center;justify-content:center;gap:6px;background:#081113ba;--edge:#b2ffe6;border-radius:99px}
+#zoom svg{width:var(--lens);height:var(--lens)}
+#zoom output{font:700 var(--number) monospace}
+#zoom:active span{background:#16473c}
+#slots{position:absolute;touch-action:none;cursor:ns-resize}
+#slots.dragging kbd{display:none}
+#slots:after{content:'';position:absolute;left:0;top:30.49%;width:76.19%;aspect-ratio:1;border-radius:50%;box-shadow:0 0 0 1px #0a1617,inset 0 0 0 1px #abffe9aa;pointer-events:none}
+.weapon{background:transparent;box-shadow:0 0 0 var(--thin) #061010}
+.weapon canvas{image-rendering:pixelated;position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.weapon output,.weapon svg{display:none}
+.joystick,.joystick i,#zoom span{box-shadow:inset 0 0 0 var(--rim) var(--edge),0 0 0 var(--thin) #061010}
+#pause{top:6px;left:8px;width:44px;height:44px;border:0;background:transparent}
+#pause svg{width:32px;height:32px;fill:currentColor;background:#071114bc;border-radius:50%}
+#slots em{position:absolute;right:105%;top:32%;font:600 11px monospace;color:#ffd98b;background:#141817d9;border-radius:4px;padding:2px 5px}
+#slots em:empty{display:none}
+#pads kbd{font:600 10px monospace;color:#e3ebe9;position:absolute;background:#0b1417e8;border:1px solid #d5efe650;border-radius:4px;padding:1px 4px;white-space:nowrap;pointer-events:none}
+#slots kbd{left:-3px;top:-3px}
+#pads button{touch-action:none}
+.joystick kbd{bottom:-10px}
+#zoom kbd{left:100%;top:14px}
+/* Preserve the touch geometry even when the controls recede. */
+#pads.phone .joystick{background:#08111336;box-shadow:inset 0 0 0 1px var(--edge);opacity:.85}
+#pads.phone .joystick:not(.engaged){background:transparent;box-shadow:none;opacity:.65}
+#pads.phone .joystick:not(.engaged):before{content:'';position:absolute;inset:13px;border-radius:50%;border:1px solid var(--edge);box-shadow:0 0 0 1px #02141350}
+#pads.phone .joystick:not(.engaged)>svg{width:58px;height:58px}
+#pads.phone .joystick i{box-shadow:inset 0 0 0 1px var(--edge);background:#07171a8c}
+#pads.phone .joystick:not(.engaged) i{scale:.75}
+#pads.phone .joystick:not(.engaged)>svg circle{display:none}
+#pads.phone .weapon{box-shadow:none}
+#pads.phone #slots:after{width:50px;left:7px;top:57px;opacity:.65}
+#pads.phone #slots em{right:96%;font-size:10px;background:#0711139c}
+#pads.phone #zoom span{gap:3px;background:#0711137a;box-shadow:inset 0 0 0 1px #b2ffe69c}
+#pads.phone #zoom svg{width:14px;height:14px}
+#pads.phone #zoom output{font-size:14px}
+#pads.phone #pause svg{width:24px;height:24px;background:#07111373}
+#pads:not(.touch-layout) .trigger,#pads.touch-layout #aim,#pads.touch-layout #slots:after{display:none}
+#pads.touch-layout #slots{display:contents}
+#pads.touch-layout kbd{display:none}
+#pads.touch-layout .trigger{background:#211b12a6;box-shadow:inset 0 0 0 2px #ffd691,inset 0 0 0 5px #ffd69130;color:#fff4d8;font:bold 1.65vw system-ui}
+#pads.touch-layout .trigger.engaged{background:#ffd691;color:#201a11}
+#pads.touch-layout .joystick>svg{width:100%;height:100%}
+#pads.touch-layout .joystick{grid-template-columns:100%;grid-template-rows:100%}
+#pads.touch-layout .joystick:not(.engaged):before{inset:0}
+#pads.touch-layout #zoom span{flex-direction:column;gap:0}
+#pads.touch-layout #zoom svg{width:1.75vw;height:1.75vw}
+#pads.touch-layout #zoom output{font-size:1.45vw}
+#pads.touch-layout #slots em{right:50%;top:auto;bottom:100%;transform:translateX(50%);pointer-events:none}
+#touchHint{display:none}
+@media(pointer:coarse){#pads kbd,#layer .row,#hint{display:none}#touchHint{display:block;font-size:12px}#layer:not(.opening) #touchHint{display:none}}
+[hidden]{display:none!important}body{touch-action:none}
+
+@media(max-height:540px){main{padding:12px 16px}#layer{padding-bottom:2vh}h1{font-size:18px}body{font-size:12px}footer{margin-top:8px}}
+#flyby{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;object-position:61% 50%;pointer-events:none}
+#layer.opening{display:block;padding:0;background:linear-gradient(90deg,#03090ba6,transparent 45%),linear-gradient(#03090bf5,transparent 36%,transparent 60%,#03090bfa)}
+.opening main{width:100%;min-height:100%;display:flex;flex-direction:column;padding:3vh 4vw;border:none;background:none;box-shadow:none;text-shadow:0 1px 5px #000}
+.opening h1{font-size:clamp(22px,3vw,38px);line-height:1.08;margin:1vh 0}
+.opening #brief{max-width:76ch;margin:0 0 2vh}
+.opening .row{position:absolute;left:4vw;top:48%;transform:translateY(-50%);flex-direction:column;align-items:start;gap:clamp(5px,1.4vh,16px)}
+.opening .row label{display:flex;align-items:center;gap:12px;font-size:clamp(10px,1.2vw,13px)}
+.opening .row kbd{width:7.5em;text-align:center;padding:5px;border:1px solid #bcf6e066;border-radius:4px;background:#081411ab;color:#bff4e3;font:inherit}
+.opening #kitdetails{min-height:1.45em}
+.opening #loading{width:clamp(190px,29vw,350px);min-height:48px;align-content:center}
+.opening #loading~#go{display:none}
+@media(pointer:coarse){.opening #touchHint{position:absolute;left:4vw;top:48%;transform:translateY(-50%);width:28vw}}
+.opening #go{padding:14px 26px;font-size:15px}
+.opening #save,.opening #send,.opening #sent,.opening #restart,.opening #receipt{display:none}
+.opening #gear{margin:auto 0 0;padding-top:32vh}
+.opening footer{position:absolute;bottom:5vh;right:4vw;margin:0}
+.opening #hint,.opening #touchHint{max-width:calc(100% - 205px);margin:5px 0}
+.opening details{align-self:flex-start;margin-top:5px;color:#b1bfbe;font-size:11px}
+summary{cursor:pointer}
+.opening details[open]{background:#081113f5;padding:12px;position:fixed;bottom:1vh;left:3vw;right:3vw;z-index:1}
+#loading{display:grid;gap:10px}
+#loading span{font:600 12px ui-monospace,monospace;letter-spacing:1px;color:#bff4e3}
+#loading progress{appearance:none;display:block;width:100%;height:4px;border:0;background:#c4fff233;color:#aef2dc}
+#loading progress::-webkit-progress-bar{background:transparent}
+#loading progress::-webkit-progress-value{background:#aef2dc;transition:width .25s ease}
+#loading progress::-moz-progress-bar{background:#aef2dc}
+#loading progress:indeterminate{background:linear-gradient(90deg,transparent,#aef2dc,transparent) -50vw 0/50vw 100% no-repeat,#c4fff233;animation:scan 1.4s linear infinite}
+@keyframes scan{to{background-position:100vw 0}}
+
+@media(max-height:600px),(max-width:880px){
+.opening #hint{font-size:11px;max-width:calc(100% - 205px);line-height:1.2}
+.opening .row kbd{padding:2px}.opening .row{gap:4px;top:49%}
+.opening #loading{min-height:38px}.opening #loading span{font-size:10px;letter-spacing:0}.opening #brief{max-width:100%;line-height:1.25}
+.opening #gear{padding-top:30vh}.opening #go{padding:10px 16px;font-size:13px}
+.opening #touchHint{font-size:11px;line-height:1.2;max-width:calc(100% - 150px)}
+.opening h1{margin:4px 0}.opening main{padding-block:2vh}
+}
+@media(orientation:portrait){
+#flyby{object-position:75% 50%;height:min(80vh,100vw);top:38.5vh;transform:translateY(-50%);mask-image:linear-gradient(transparent,#000 18%,#000 82%,transparent)}
+#layer.opening{background:linear-gradient(#03090bee,transparent 32%,transparent 52%,#03090bee 80%)}
+.opening footer{position:static;margin-top:8px}.opening #touchHint{max-width:100%}
+.opening #gear{padding-top:0;margin:0}
+.opening .row,.opening #touchHint{position:static;transform:none;width:auto;margin:auto 0 8px;order:-1}
+.opening header,.opening h1,.opening #brief{order:-2}
+.opening .row{flex-direction:row;gap:5px 12px}.opening .row label{gap:4px}
+.opening #hint{max-width:100%}.opening #loading{width:90vw}
+}
+.kits{display:flex;gap:4px;margin:6px 0}.kits a{padding:7px 8px;color:#c5d5d0;background:#162521;border:1px solid #536963;text-decoration:none;border-radius:4px;font-size:12px}.kits a[aria-current]{background:#aef2dc;color:#0c1e19}#kitdetails{font-size:12px;color:#bae6db}#gear{margin:12px 0}@media(max-height:500px){#gear small,#kitdetails{display:none}.kits a{font-size:11px;padding:5px}} #lastHit{position:fixed;inset:auto 0 5vh;margin:auto;width:fit-content;max-width:96vw;display:flex;align-items:center;gap:18px;padding:12px 16px;background:#0b1115ef;border:1px solid #ef886566;border-radius:8px}
+#lastHit small{display:block;color:#ff9e7a;margin-bottom:4px}#summary{background:#aef2dc;color:#0c1e19;white-space:nowrap}
+.finished .row,.finished #hint{display:none}
+#layer.finished{align-items:safe center;padding:8px 0;touch-action:pan-y}
+.finished #results{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:12px}
+.finished #receipt{max-height:clamp(154px,43vh,340px);font-size:13px;touch-action:pan-y}
+.finished h3{margin:0 0 8px}
+#leaders{min-width:0;display:flex;flex-direction:column;gap:6px;border-top:1px solid #8edfc866;padding-top:8px}
+#myPoints{font:700 19px ui-monospace,monospace;color:#aef2dc}
+#scoreForm{display:flex;gap:6px}
+#pilot{min-width:0;width:100%;font:16px system-ui;color:white;background:#060c0e;border:1px solid #ffffff47;border-radius:5px;padding:6px 9px}
+#postScore{color:#aef2dc;border-color:#aef2dc80}
+#scoreStatus,#topScores{font-size:12px;color:#c4d2cc}
+#topScores{margin:0;padding:0;overflow:auto;max-height:clamp(68px,43vh - 105px,250px);touch-action:pan-y}
+#topScores li{display:grid;grid-template-columns:28px 1fr auto;align-items:center;padding:4px 6px;border-bottom:1px solid #fff1;font:13px ui-monospace,monospace}
+#topScores bdi{color:white;overflow-wrap:anywhere;white-space:pre-wrap}
+#topScores .mine{background:#aef2dc1c;color:#aef2dc}
+@media(max-width:620px){.finished #results{grid-template-columns:1fr;gap:10px}#leaders{grid-row:1}.finished #receipt{max-height:24vh}#topScores{max-height:20vh}}
+#notice{font:500 12px/1.3 system-ui;letter-spacing:0;max-width:calc(100% - 122px);color:#aff7dc}
+@media(max-height:400px){#notice{font-size:11px}}
+#pause{left:max(8px,env(safe-area-inset-left));top:max(6px,env(safe-area-inset-top))}
+#exitScreen{position:fixed;z-index:5;left:calc(max(8px,env(safe-area-inset-left)) + 46px);top:max(6px,env(safe-area-inset-top));width:44px;height:44px;padding:6px;border:0;background:transparent;touch-action:manipulation}
+#layer:not([hidden]) ~ #exitScreen{left:auto;right:max(4px,env(safe-area-inset-right));top:max(2px,env(safe-area-inset-top))}
+body:has(#exitScreen:not([hidden])) .opening header{padding-right:52px}
+#exitScreen svg{width:100%;height:100%;background:#071114c9;border-radius:50%;padding:6px}
+#loading .amount{font:600 12px ui-monospace,monospace;color:#f2fff9}
+#loading span{overflow-wrap:anywhere;letter-spacing:0}
+#loading progress{height:6px}
+@media (pointer:coarse) and (orientation:landscape) {
+ .opening main{padding:max(9px,env(safe-area-inset-top)) max(4vw,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(4vw,env(safe-area-inset-left));gap:4px}
+ .opening #brief{margin:0;font-size:clamp(11px,1.56vw,15px)}
+ .opening #gear{padding-top:0;margin-top:auto;max-width:52%}
+ .opening #kitdetails{font-size:11px;line-height:1.25}
+ .opening #touchHint{position:static;transform:none;width:36%;max-width:36%;margin:1vh 0;font-size:clamp(10px,1.4vw,13px)}
+ .opening footer{right:max(4vw,env(safe-area-inset-right));bottom:max(4vh,env(safe-area-inset-bottom));max-width:38%}
+ .opening #loading{width:36vw;gap:5px}
+ .opening h1{margin:0}
+ .opening details{margin-top:0}
+ .opening header small{font-size:10px;letter-spacing:0}
+ #layer:not(.opening){padding-inline:max(8px,env(safe-area-inset-left)) max(8px,env(safe-area-inset-right));padding-bottom:max(8px,env(safe-area-inset-bottom))}
+}
+@media (pointer:coarse) and (max-height:340px) {
+ .opening #touchHint{display:none}
+ .opening .kits{margin:3px 0}
+ .opening #kitdetails{font-size:10px}
+ .opening #loading span{font-size:11px}
+}
+</style>
+<canvas id="world"></canvas><canvas id="hud"></canvas><div id="pads" hidden>
+<button id="fire" class="trigger" aria-label="Правый огонь">ОГОНЬ</button>
+<button id="leftFire" class="trigger" aria-label="Левый огонь">ОГОНЬ</button>
+<div id="camera">
+<button id="zoom" aria-label="Сменить увеличение"><span><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="8" r="6"/><path d="M12 12l6 6M5 8h6M8 5v6"/></svg><output>1×</output></span><kbd>Q E</kbd></button>
+<div id="aim" class="joystick" role="group" aria-label="Камера"><kbd>WASD</kbd>
+<svg viewBox="0 0 100 100" fill="none" stroke="currentColor"><circle cx="50" cy="50" r="36" opacity=".55" stroke-dasharray="1 5"/><path stroke-width="1.7" d="M50 6v14m0 60v14M6 50h14m60 0h14"/></svg>
+<i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="7"/><path d="M12 1v6m0 10v6M1 12h6m10 0h6"/><circle cx="12" cy="12" r="1"/></svg></i>
+</div></div>
+<div id="pad"><div id="slots"><button class="weapon" aria-label="Гатлинг" title="Гатлинг"><svg viewBox="0 0 40 20"><path d="M1 1h5v5H1zM8 1h22l8 2.5L30 6H8zM1 8h5v5H1zM8 8h22l8 2.5-8 2.5H8zM1 15h5v5H1zM8 15h22l8 2.5-8 2.5H8z"/></svg><output></output><kbd>1</kbd><em></em></button>
+<button class="weapon" aria-label="Осколочная" title="Осколочная"><svg viewBox="0 0 40 20"><path d="M1 2l9 5h15v6H10l-9 5V2zm26 4h5l7 4-7 4h-5zM15 1h3v4h-3zm6 0h3v4h-3zm-6 14h3v4h-3zm6 0h3v4h-3z"/></svg><output></output><kbd>2</kbd><em></em></button>
+<button class="weapon" aria-label="Кумулятивная" title="Кумулятивная"><svg viewBox="0 0 40 20"><path d="M0 3l8 4h12v6H8l-8 4zM14 7l7-6h3v6zm0 6 7 6h3v-6zm8-6h5v6h-5z"/><path fill="none" stroke="currentColor" stroke-width="2" d="M34 4l5 6-5 6-5-6z"/></svg><output></output><kbd>3</kbd><em></em></button></div>
+<div id="stick" class="joystick" aria-label="Полёт"><kbd>← ↑ ↓ →</kbd><svg viewBox="0 0 100 100" width="170"><circle cx="50" cy="50" r="36" stroke="#fff8" stroke-dasharray="1 5" fill="none"/><path fill="none" stroke="#fff" stroke-width="1.5" d="M44 14l6-6 6 6M44 86l6 6 6-6M14 44l-6 6 6 6M86 44l6 6-6 6"/></svg><i></i></div>
+</div>
+<button id="pause" aria-label="Пауза"><svg viewBox="0 0 32 32"><path d="M10 9h4v14h-4zM18 9h4v14h-4z"/></svg></button>
+</div>
+<div id="lastHit" hidden><div><small>ВЕРТОЛЁТ СБИТ</small><strong id="source"></strong></div><button id="summary">Итоги</button></div>
+<img id="flyby" alt="">
+<div id="layer" class="opening"><main>
+<header><small id="notice">Демо · Без записи вылета и отправки статистики</small><b>3D　·　0.32324</b></header>
+<h1 id="heading">Последний рейс</h1>
+<p id="brief">Экипаж ждёт у сбитого вертолёта. За 6 минут вывезите на восток хотя бы одного человека. Подавите огонь противника, чтобы спасти всех четверых и сохранить джипы невредимыми.</p>
+<div id="gear"><small>СНАРЯЖЕНИЕ</small><div class="kits"><a href="?kit=light" data-kit="light">Лёгкое</a><a href="?kit=standard" data-kit="standard">Штатное</a><a href="?kit=advanced" data-kit="advanced">Усиленное</a></div><p id="kitdetails"></p></div>
+<div class="row"><label><kbd>↑ ← ↓ →</kbd> ПОЛЁТ</label><label><kbd>W A S D</kbd> ПРИЦЕЛ</label><label><kbd>Q E</kbd> ЗУМ</label><label><kbd>1 2 3</kbd> ОРУЖИЕ</label><label><kbd>Пробел</kbd> ОГОНЬ</label></div>
+<p id="touchHint">Слева — полёт, справа — камера. Коснитесь оружия для выбора. Стреляйте любой кнопкой огня.</p>
+<p id="hint">Мышь — прицел · ЛКМ — огонь · ПКМ — зум · Колесо — оружие · Esc — пауза · Tab — карта · F — статистика</p>
+<div id="results"><div id="receipt"></div>
+</div>
+<footer><div id="loading" role="status"><span>Загрузка вылета…</span><progress max="100" aria-label="Загрузка вылета"></progress></div><button id="go" disabled>Начать вылет</button><button id="restart" hidden>Заново</button></footer>
+<details><summary>Звук и музыка</summary>
+<div style="font:11px monospace;margin-top:12px;color:#aaa">Звуки © Michel Baradari · <a style="color:inherit" href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a> · изменены тон, громкость и эхо</div>
+<div style="font:11px monospace;margin-top:5px;color:#aaa">Музыка © Kevin MacLeod · <a style="color:inherit" href="https://incompetech.com/" target="_blank" rel="noopener">incompetech.com</a> · <a style="color:inherit" href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a><br>Darkling · The Escalation · Prelude and Action · изменена громкость</div>
+<div style="font:11px monospace;margin-top:5px;color:#aaa">Привод · <a style="color:inherit" href="https://freesound.org/people/FreqMan/sounds/40555/" target="_blank" rel="noopener">pulley 2.wav © FreqMan</a> · <a style="color:inherit" href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · фрагмент, петля, скорость и громкость изменены</div>
+</details></main></div>
+<script>(()=>{function v(){let e=navigator.userAgent,i=/iPhone|iPod/.test(e),o=/iPad/.test(e)||navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1,r=/Android/.test(e);if(!i&&!o&&!r||/; wv\)|; wv;/.test(e)||window.Capacitor||window.cordova)return;if(w(),navigator.standalone||matchMedia("(display-mode: standalone), (display-mode: fullscreen)").matches){p();return}let a=document.documentElement,c=a.requestFullscreen||a.webkitRequestFullscreen,l=document.fullscreenEnabled??document.webkitFullscreenEnabled;if(c&&l!==!1){let f=function(){!d()&&!n.hidden&&u(),d()&&n.hidden&&p(),n.hidden=!d()},m=function(t){if(!(s||d()||n.contains(t.target)||!t.isTrusted)&&!t.target.closest?.("input,textarea,select")&&!(t.type==="pointerdown"&&t.pointerType!=="mouse")&&!(t.type==="pointerup"&&t.pointerType==="mouse"||t.type==="click"&&t.detail))try{s=!0;let h=a.requestFullscreen?a.requestFullscreen({navigationUI:"hide"}):a.webkitRequestFullscreen();Promise.resolve(h).catch(()=>{}).finally(()=>{s=!1})}catch{s=!1}},n=document.createElement("button");n.id="exitScreen",n.hidden=!0,n.setAttribute("aria-label","\u0412\u044B\u0439\u0442\u0438 \u0438\u0437 \u043F\u043E\u043B\u043D\u043E\u0433\u043E \u044D\u043A\u0440\u0430\u043D\u0430 \u0438 \u043F\u043E\u0441\u0442\u0430\u0432\u0438\u0442\u044C \u043D\u0430 \u043F\u0430\u0443\u0437\u0443"),n.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M3 9h6V3m6 0v6h6M3 15h6v6m6 0v-6h6"/></svg>',document.body.append(n);let d=()=>document.fullscreenElement||document.webkitFullscreenElement,s=!1,u=()=>document.dispatchEvent(new Event("flight-exit-screen"));for(let t of["fullscreenchange","webkitfullscreenchange"])document.addEventListener(t,f);n.onclick=()=>{u(),(document.exitFullscreen||document.webkitExitFullscreen)?.call(document)?.catch(()=>{})};for(let t of["pointerdown","pointerup","click"])document.addEventListener(t,m,!0)}else i&&g()}async function p(){try{await screen.orientation?.lock?.("landscape")}catch{}}function w(){let e=document.createElement("dialog");e.id="rotateDevice",e.setAttribute("aria-label","\u041F\u043E\u0432\u0435\u0440\u043D\u0438\u0442\u0435 \u0443\u0441\u0442\u0440\u043E\u0439\u0441\u0442\u0432\u043E"),e.innerHTML="<strong>\u041F\u043E\u0432\u0435\u0440\u043D\u0438\u0442\u0435 \u0443\u0441\u0442\u0440\u043E\u0439\u0441\u0442\u0432\u043E</strong><p>\u0414\u043B\u044F \u0438\u0433\u0440\u044B \u043D\u0443\u0436\u0435\u043D \u0433\u043E\u0440\u0438\u0437\u043E\u043D\u0442\u0430\u043B\u044C\u043D\u044B\u0439 \u044D\u043A\u0440\u0430\u043D.</p>";let i=document.createElement("style");i.textContent=`
+    #rotateDevice{outline:none;background:#091311;color:#edfff9;border:0;text-align:center;padding:20px}
+    #rotateDevice::backdrop{background:#091311}
+    #rotateDevice strong{color:#aef2dc;font-size:21px}
+    #rotateDevice p{margin:12px 0 0}
+  `,document.head.append(i),document.body.append(e),e.oncancel=r=>r.preventDefault(),window.addEventListener("keydown",r=>{e.open&&(r.stopImmediatePropagation(),r.preventDefault())},!0);function o(){innerWidth>innerHeight?e.open&&e.close():e.open||(document.dispatchEvent(new Event("flight-exit-screen")),e.showModal())}window.addEventListener("resize",o),window.visualViewport?.addEventListener("resize",o),o()}function g(){let e=window.visualViewport;if(!e)return;let i=document.getElementById("layer"),o=document.createElement("div");o.id="toolbarSwipe",o.innerHTML="<strong>\u2191  \u0421\u043C\u0430\u0445\u043D\u0438\u0442\u0435 \u0437\u0434\u0435\u0441\u044C \u0432\u0432\u0435\u0440\u0445</strong><span>\u0427\u0442\u043E\u0431\u044B \u0441\u043A\u0440\u044B\u0442\u044C \u043F\u0430\u043D\u0435\u043B\u0438 Safari</span>";let r=document.createElement("style");r.textContent=`
+    html.swipe-bars,html.swipe-bars body {overflow:visible;touch-action:pan-y}
+    html.swipe-bars body {min-height:200vh}
+    #toolbarSwipe {position:fixed;z-index:2;left:40%;right:10%;top:35%;height:22%;
+      display:grid;place-content:center;gap:4px;text-align:center;touch-action:pan-y;
+      -webkit-user-select:none;user-select:none;pointer-events:auto;color:#fff}
+    #toolbarSwipe strong,#toolbarSwipe span {background:#081513e8;padding:8px 16px;
+      border-radius:8px 8px 0 0;font:600 clamp(12px,1.8vw,16px) system-ui;color:#aef2dc}
+    #toolbarSwipe span {margin-top:-4px;padding-top:0;font:12px system-ui;color:#ddd;
+      border-radius:0 0 8px 8px}
+  `,document.head.append(r);let a=document.documentElement;function c(){let n=innerWidth>innerHeight,d=Math.min(screen.width,screen.height),s=!i.hidden&&!i.classList.contains("finished")&&n&&e.scale===1&&e.height+e.offsetTop<d-8;a.classList.toggle("swipe-bars",s),s&&!o.isConnected&&document.body.append(o),s||o.remove()}new MutationObserver(c).observe(i,{attributes:!0,attributeFilter:["class","hidden"]}),window.addEventListener("resize",c),e.addEventListener("resize",c),e.addEventListener("scroll",c),c()}v();})();
+</script>
+<audio id="score" preload="auto"></audio>
+<script>
+// Share the first track and audio graph with the game, including any early user gesture.
+const openingMusic = (() => {
+  const player = document.getElementById('score')
+  const context = new AudioContext()
+  const gain = context.createGain()
+  const limiter = context.createDynamicsCompressor()
+  limiter.threshold.value = -10
+  limiter.ratio.value = 5
+  limiter.release.value = 0.24
+  gain.gain.value = 0.15
+  player.volume = 0.48
+  context.createMediaElementSource(player).connect(gain).connect(limiter).connect(context.destination)
+  const gestures = new AbortController()
+  function play() {
+    Promise.all([context.resume(), player.play()]).then(() => gestures.abort()).catch(error => {
+      if (!['NotAllowedError', 'AbortError'].includes(error.name)) console.warn('Music', error)
+    })
+  }
+  for (const event of ['pointerdown', 'keydown', 'click'])
+    window.addEventListener(event, play, {capture:true, signal:gestures.signal})
+  play()
+  return {context, player, gain, limiter, firstTrack:player.src, gestures}
+})()
+</script>
+<img hidden id="terrain">
+<script>const flightResources=[{"name":"preview","url":"/flight-playtest/assets/preview-38be3e315d3b8ac9f4260237b07bb196850038f88d144a0a4041f5b951e63313.webp","size":203758,"label":"Превью"},{"name":"opening","url":"/flight-playtest/assets/opening-f068fb979af5363eb007cdb36290cc661e06be970f81a68d0b27ae3c3d30e547.mp3","size":2717195,"label":"Музыка"},{"name":"ground","url":"/flight-playtest/assets/ground-6994eeb3ef47be1406c567c68401fc6b6e0054e97da19677241f8472e09a2e79.webp","size":8336136,"label":"Текстура местности"},{"name":"game","url":"/flight-playtest/assets/game-94ef1c7cb4dc2487c27ccfc1f5ba5772a394e8ff5bd53cdddc1a538102dd9d22.js","size":2813436,"label":"Код и карта"},{"name":"terrain","url":"/flight-playtest/assets/terrain-316b7acab305926a676349e8ec761d0fea1e6736eafd72ec6698ee87768d2776.webp","size":4046470,"label":"Карта радара"},{"name":"tree","url":"/flight-playtest/assets/tree-5b0394d5cb1020358fb6c2883e47a274120eb3b040350ba32527bad239c5d695.bin","size":70789,"label":"Деревья"},{"name":"tree-column","url":"/flight-playtest/assets/tree-column-a5019098e93e304ea8387a6cba74c3a5583ae60bf5abc3c4ded0b8ee8de4e2f8.bin","size":39963,"label":"Кроны"},{"name":"tree-spreading","url":"/flight-playtest/assets/tree-spreading-1127aa53ebf3cf42d8fc681cfd6d749eebe9c053a865baf302acdf8c025ccc8e.bin","size":94465,"label":"Листва"},{"name":"crown","url":"/flight-playtest/assets/crown-eda8111103ecbae940d96c16a575811cc4a95a8d730952acee3ffe2f4ab58c7d.bin","size":839115,"label":"Лес"},{"name":"soil-detail","url":"/flight-playtest/assets/soil-detail-f75a3af8036183a56760b9a5c5aacee0b7101bf3a5635f04231939f28006f704.bin","size":691946,"label":"Детали грунта"},{"name":"positions","url":"/flight-playtest/assets/positions-9527726562f4e10bdc0ca32d013e6b43d60a1cc3072e5236f91617cb6bd7c225.bin","size":291536,"label":"Частицы"},{"name":"shapes","url":"/flight-playtest/assets/shapes-f6f106d5747cbdbe585ee19e32b0c6f20d4cfd05662db809956f289d7a40d1c2.bin","size":291536,"label":"Формы частиц"},{"name":"flywheel","url":"/flight-playtest/assets/flywheel-9a8c1313c36f91df3596b50c03b6f2e26c89a5db2f9da4626e717400b37af137.bin","size":232760,"label":"Привод"},{"name":"latch","url":"/flight-playtest/assets/latch-99e84980844ec9370570a2bfe7e01ef1b669e480cf99b7a217c978ba5c6158f0.bin","size":45198,"label":"Селектор"},{"name":"rotor","url":"/flight-playtest/assets/rotor-ceef20913cb66bd0c8dde703976d3f3ed7b36a95caec550496a20211d02a360b.bin","size":117504,"label":"Винт"},{"name":"cg1","url":"/flight-playtest/assets/cg1-a01e0fcb10f0df3620b862832c3fa4d42fd1003aef63b775d37edbb5b3adbc55.bin","size":101948,"label":"Пулемёт"},{"name":"rlaunch","url":"/flight-playtest/assets/rlaunch-272c3f29da1801ad92965ee0688c94e3689ec55deafd187432395e2af463ab75.bin","size":483464,"label":"Пуск ракеты"},{"name":"explode","url":"/flight-playtest/assets/explode-ea324b675203a509e1c5adf0c4acc94ab407684b30d9d4191507a2d4f72aea9a.bin","size":303992,"label":"Взрывы"},{"name":"small-hit","url":"/flight-playtest/assets/small-hit-c8698ac6f118ee80676edb1cd68681a8a0fbf34f807a652479cdcabb0c654e03.bin","size":25250,"label":"Попадания"},{"name":"sprites","url":"/flight-playtest/assets/sprites-4c8d3ac9958d1277155d873b5d30ab10756040de7f839e013bad5752dc35032e.bin","size":80729,"label":"Эффекты"},{"name":"flying","url":"/flight-playtest/assets/flying-56b6cbf8a49ddaf56045f214960997e36540450beacd8fe74a991a988da141f2.bin","size":558832,"label":"Вертолёт"},{"name":"wreck","url":"/flight-playtest/assets/wreck-c8d1cff8e0d4686e861d09c84630bd16d8816b6d2d6e85da59f44587c12973b2.bin","size":596072,"label":"Обломки"},{"name":"trees","url":"/flight-playtest/assets/trees-7f112881d15a95593cf909ca9e9efb3c6bd42dd244c5366c573039ad7054ba57.bin","size":3146368,"label":"Размещение леса"},{"name":"facades","url":"/flight-playtest/assets/facades-bef63d86f88d72679f7368642514a5d5e01acc564f6500b16fde99abfc07d86b.bin","size":159925,"label":"Фасады"}],packagedAssets={"firstFragment":262,"soilSeconds":1.1,"trailSeconds":0.016,"fragmentExtent":1.7737184545656886,"burstExtent":3.8745355218833586,"vehicleFire":"float noise3(vec3 p) {\n    vec3 cell = floor(p);\n    vec3 f = fract(p);\n    f = f*f*(3.0-2.0*f);\n    vec2 uv = cell.xy + f.xy + vec2(37.,71.)*cell.z;\n    vec2 slices = textureLod(turbulence, (uv+.5)/256., 0.).rg;\n    return mix(slices.x, slices.y, f.z) - .5;\n}\n\nvoid main() {\n    vec3 ray = normalize(entry-eye);\n    vec3 limit = (sign(ray)*vec3(22.,15.,22.)-entry)/(ray+vec3(.000001));\n    float end = min(limit.x,min(limit.y,limit.z));\n    float trans = 1.;\n    vec3 color = vec3(0.);\n    float stride = .34;\n    float t = .16 + .13*fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))));\n    float surge = .32*intensity;\n    float burn = 1.-smoothstep(11.,17.,age);\n    float engulf = smoothstep(.41,1.20,secondary_age);\n    float base_fire = smoothstep(.49,.98,secondary_age)*(1.-smoothstep(7.,12.,secondary_age));\n    float pulse = 0.;\n    float pool = 0.;\n    float reach = 1.-exp(-2.3*max(secondary_age-.13,0.));\n    for (int i=0; i<114; i++) {\n        if (t >= end || trans < .006) {break;}\n        vec3 world_offset = entry + ray*t + volumeShift + vec3(0.,14.5,0.);\n        vec3 p = to_vehicle * world_offset;\n        float h = max(0.,p.y-2.);\n        stride = .23 + min(.48,h*.038);\n        t += stride;\n        float travel = h*.205;\n        float birth = age-travel;\n        if (birth < -.45 || p.y < .05 || h > 27.) {continue;}\n        vec3 q = world_offset;\n        q.xz -= smokeDrift(travel,2.,2.+h);\n        float width = 1.15 + .19*h + 1.75*surge;\n        if (length(q.xz) > width*2.3+4.) {continue;}\n        // Rising eddies are carried with the plume, with slower shear at the edges.\n        vec3 flow = vec3(q.x, h-age*4.65, q.z);\n        vec3 roll = vec3(noise3(flow*.31),noise3(flow*.29+17.),noise3(flow*.33+41.));\n        q += roll * (.95+.24*h);\n        float billow = noise3(flow*.77+roll*1.6) + .47*noise3(flow*1.63+roll*2.1)\n                     + .21*noise3(flow*3.86);\n        float spread = smoothstep(.05,.95,secondary_age);\n        float front = mix(-2.,2.85,spread) - 3.8*smoothstep(10.,15.,birth);\n        // Merge the individual sources into one wind-driven column above the roof.\n        float detached = smoothstep(1.,6.,h);\n        vec2 chassis = (to_vehicle*q).xz;\n        float base_radius = length(chassis-vec2(0.,clamp(chassis.y,-2.55,front)));\n        float radius = mix(base_radius, length(q.xz), detached);\n        width += detached * .85;\n        float density = 1.-radius/width + .74*billow;\n        float head = smoothstep(-.32,.56,birth+billow*.46);\n        // Let the first dense billow roll down over the wheel line.\n        float low_cover = smoothstep(.72,1.34,secondary_age)*(1.-smoothstep(1.9,2.8,secondary_age));\n        float base = mix(smoothstep(.4,2.7,p.y),smoothstep(.02,.42,p.y),low_cover);\n        float smoke = smoothstep(-.14,.65,density)*head*base;\n        smoke *= (1.-smoothstep(8.,15.,birth))*(1.-smoothstep(14.,26.,h));\n        smoke *= mix(.64,1.,intensity)*(1.-.65*smoothstep(7.,12.,birth))*smoothstep(.0,.48,age)*(1.-smoothstep(16.,21.,length((world_offset-volumeShift).xz)));\n        float flame = 0.;\n        if (h < 8. && burn > 0.) {\n            vec3 hot = vec3(p.x,p.y-age*6.2,p.z);\n            float lick = noise3(hot*1.22+roll*2.)+.43*noise3(hot*2.73);\n            float pockets = smoothstep(2.,5.,secondary_age)*(.35+.39*sin(p.z*2.6+age*.8)+.22*sin(p.x*3.7-age*1.6));\n            // Overlapping irregular pockets around the axles, narrower above the sill.\n            vec2 fuelPatch = p.xz + .54*roll.xz + vec2(.24*sin(p.z*2.7+age),.12*lick);\n            float rear = length((fuelPatch-vec2(.16,-2.36))*vec2(.94,1.04))-1.61;\n            float middle = length((fuelPatch-vec2(-.29,-.45))*vec2(.94,.78))-1.48;\n            float cab = length((fuelPatch-vec2(.12,2.1))*vec2(.93,.83))-1.58;\n            float contour = min(rear,min(middle,cab))+.54*billow+.26*lick;\n            float source = 1.-smoothstep(-.52,.19,contour+.22*h);\n            float fuel = length(vec2(p.x*.84,p.z-clamp(p.z,-2.36,min(front,1.9))));\n            float heat = 1.-.15*smoothstep(4.,8.,secondary_age)-pockets-fuel/1.53-h/(2.35+surge*1.2)+.76*lick+.28*billow;\n            flame = smoothstep(-.22,.39,heat)*smoothstep(.15,1.2,p.y)*burn;\n            flame *= source*smoothstep(.05,.48,p.y)*head;\n            // A small, low source on the side panel precedes the full burn.\n            vec3 start = vec3((p.x-1.04)*2.1,(p.y-1.6)*.77,(p.z+1.6)*.95);\n            float pilot = 1.-smoothstep(.30,1.,length(start)-.49*lick-.18*billow);\n            pilot *= smoothstep(0.,.85,age)*(.58+.16*smoothstep(.4,3.5,age));\n            flame = mix(pilot,flame,engulf);\n            // Flames curl down the sides and overlap the wheels until the fire recedes.\n            float rim = contour + .22*sin(3.2*p.z + age*1.6);\n            float curtain = 1.-smoothstep(-.19,.43,rim);\n            float skirt_top = 1.27 + 1.26*lick + .85*billow;\n            flame = max(flame,base_fire*curtain*(1.-smoothstep(skirt_top-.55,skirt_top+.4,p.y)));\n\n        }\n        // A low, uneven skirt of flame moves out from under the body.\n        if (pool > 0. && p.y < 4.) {\n            vec2 ground = p.xz - burst_center;\n            float edge = length(ground/vec2(1.12,.86)) + .52*billow + .33*sin(ground.y*2.);\n            float footprint = 1.-smoothstep(.15,1.05,edge-3.15*reach-.85*pulse);\n            float flicker = noise3(p*2.15-vec3(0.,age*7.,0.))+.65*billow;\n            float height = .25 + .86*flicker + .78*roll.x + pulse*.76;\n            float gaps = smoothstep(-.24,.25,noise3(vec3(ground*1.35,age*.64))+.18*pulse);\n            float skirt = footprint*(1.-smoothstep(height-.28,height+.29,p.y));\n            flame = max(flame,skirt*pool*(.08+.48*gaps+.44*pulse));\n        }\n        float puff = secondary_age - .18*h;\n        float burst = smoothstep(0.,.27,puff)*(1.-smoothstep(.32,1.65,puff));\n        float secondary = length(chassis-burst_center*(1.-detached))-.14*h+billow;\n        smoke += .6*burst*(1.-smoothstep(.65,2.7,secondary))*smoothstep(.4,2.,p.y)*(1.-smoothstep(6.,13.,h));\n        flame *= intensity; float opacity = 1.-exp(-stride*(smoke*(.57+surge*3.1)+flame*3.4));\n        float lit = exp(-.37*h-.37*radius)*burn*mix(.24,1.,max(engulf,pulse))*(.37+.14*surge+.65*pulse);\n        // Light catches the underside of each moving fold, fading into the plume.\n        float underside = smoothstep(-.46,.36,billow-.58*roll.y);\n        float bounce = exp(-.28*h-.18*radius) * (.17+.37*underside);\n        bounce *= burn * (.09+.91*engulf+.74*pulse) * smoothstep(.1,.8,age);\n        lit = (lit+bounce)*intensity;\n        float soot = .14 + .23*roll.y + .16*billow + lit;\n        vec3 cloud = thermal ? vec3(soot) : vec3(.12+.14*billow)+vec3(1.,.39,.09)*lit;\n        vec3 fire = thermal ? vec3(1.38) : mix(vec3(1.,.19,.018),vec3(1.5,1.15,.55),flame);\n        // Break up the bright base with cooler folds and darker gaps at ground level.\n        float low = (1.-smoothstep(.45,2.4,p.y))*base_fire;\n        float folds = smoothstep(-.4,.52,billow + .34*sin(p.z*3.1+age*2.));\n        fire *= mix(1.,.23+.61*folds,low);\n        color += trans*opacity*mix(cloud,fire,smoothstep(.04,.77,flame));\n        trans *= 1.-opacity;\n    }\ngl_FragColor=vec4(color/max(.001,1.-trans),1.-trans);}","wind":"// Summer farmstead: downwind is west in world XZ coordinates.\nconst vec2 SCENE_DOWNWIND = vec2(-1.0, 0.0);\n\n// Westward transport at the midpoint height of a rising puff (metres AGL).\n// Elk City 10–100 m profile. Clamp outside the measured range.\nvec2 smokeDrift(float seconds, float fromHeight, float toHeight) {\n    float height = clamp(.5 * (fromHeight + toHeight), 10., 100.);\n    float speed = 4.5 * pow(height / 10., .28);\n    return SCENE_DOWNWIND * (seconds * speed);\n}\n","cloud":"float hash(vec2 p) {\n\treturn fract(sin(dot(p, vec2(41.3, 71.9))) * 15731.74);\n}\n\nfloat noise_at(vec2 p) {\n\tvec2 cell = floor(p);\n\tvec2 local = fract(p);\n\tvec2 t = local * local * (3.0 - 2.0 * local);\n\treturn mix(mix(hash(cell), hash(cell + vec2(1.,0.)), t.x),\n\t           mix(hash(cell + vec2(0.,1.)), hash(cell + vec2(1.)), t.x), t.y);\n}\n\nvoid main() {\n\tvec2 p = vUv * 2.0 - 1.0;\n\tvec2 sample_at = p * 3.0 + vec2(tint.r * 71.0, tint.g * .65);\n\tfloat billow = noise_at(sample_at) * .70 + noise_at(sample_at * 2.3) * .30;\n\tfloat density = 1.0 - smoothstep(.08, .68 + .30 * billow, length(p) + (.5 - billow) * .48);\n\t// Soft folds facing a common light, with heat from the departing nozzle.\n    vec2 slope = p - .32 * vec2(dFdx(billow), dFdy(billow)) / max(.002, fwidth(p.x));\n    float side = dot(normalize(vec3(slope, .83)), normalize(vec3(-.48,.68,.55)));\n    float rim = smoothstep(.15,.83,length(p)) * max(0., side);\n    float heat = tint.b * exp(-12.*tint.g) * (.22+.38*billow);\n    vec3 grey = vec3(max(.045, .12 + .22*billow + .14*side + .13*rim + heat));\n\tfloat alpha = tint.a * density * (.45 + .55 * billow);\ngl_FragColor=vec4(grey,alpha);}","playlist":["/flight-playtest/assets/score-2-02b02b584eb514fd4b5c1526d274956217582bef09a0d943fe439644bc8aec0b.mp3","/flight-playtest/assets/score-3-6928890a83c6b212dab7be54a3e2ff6ce55a880b1becc19f74eb40e0b4b98357.mp3"]},uploadKey=null;</script>
+<!-- Sounds © Michel Baradari (apollo-music.de), CC BY 3.0
+https://creativecommons.org/licenses/by/3.0/
+cg1.wav https://opengameart.org/content/chaingun-pistol-rifle-shotgun-shots
+rlaunch.wav https://opengameart.org/content/4-projectile-launches
+explode.wav https://opengameart.org/sites/default/files/explosions.7z
+Original files. Playback changes pitch, gain, dynamics and outdoor reflections.
+
+Helicopter Rotor Loop by qubodup, CC0
+https://freesound.org/people/qubodup/sounds/187681/
+https://cdn.freesound.org/previews/187/187681_71257-hq.mp3
+Loop seam crossfade and playback modulation in Web Audio.
+
+Music by Kevin MacLeod (incompetech.com), CC BY 4.0
+https://creativecommons.org/licenses/by/4.0/
+Darkling https://incompetech.com/music/royalty-free/index.html?Search=Search&isrc=USUAN1700050
+The Escalation https://incompetech.com/music/royalty-free/index.html?Search=Search&isrc=USUAN1400041
+Prelude and Action https://incompetech.com/music/royalty-free/index.html?Search=Search&isrc=USUAN1100887
+Original recordings. Volume reduced dynamically during gameplay.
+ -->
+<script>(()=>{async function C(d,U){let n=document.getElementById("loading"),w=n.querySelector("progress"),E=n.querySelector("span"),u=document.createElement("div");u.className="amount",n.append(u);let m=d.reduce((e,t)=>e+t.size,0),c=new Set,o=0,k=0,s,p=!1,g,x=e=>(e/1e6).toFixed(2).replace(".",",");w.max=m;function v(){s=0,!p&&(w.value=o,u.textContent=Math.floor(100*o/m)+"% \xB7 "+x(o)+" / "+x(m)+" \u041C\u0411",E.textContent=c.size?[...c].map(e=>e.label).join(" \xB7 "):"\u0417\u0430\u043F\u0443\u0441\u043A \u0438\u0433\u0440\u044B\u2026")}function y(){s||(s=requestAnimationFrame(v))}async function z(e){c.add(e),y();let t,b;if(e.size>=4194304)try{t=await caches.open("flight-large-assets-v1"),b=await t.match(e.url)}catch{}let r=b||await fetch(e.url,{cache:"force-cache",credentials:"omit",redirect:"error"});if(!r.ok)throw Error("HTTP "+r.status);let i=new Uint8Array(e.size),f=0;function B(a){i.set(a,f),o+=a.length,f+=a.length,y()}if(r.body){let a=r.body.getReader();for(;;){let{value:A,done:j}=await a.read();if(j)break;B(A)}}else B(new Uint8Array(await r.arrayBuffer()));if(f!==e.size)throw Error("\u0424\u0430\u0439\u043B \u043D\u0435\u043F\u043E\u043B\u043D\u044B\u0439");t&&!b&&t.put(e.url,new Response(i)).catch(()=>{}),c.delete(e);let l=a=>URL.createObjectURL(new Blob([i],{type:a}));switch(e.name){case"preview":document.getElementById("flyby").src=l("image/webp");break;case"terrain":document.getElementById("terrain").src=l("image/webp");break;case"opening":{let a=document.getElementById("score");a.src=openingMusic.firstTrack=l("audio/mpeg"),a.play().catch(()=>{});break}case"game":g=l("text/javascript");break;default:U[e.name]=i}y()}async function h(){for(;!p&&k<d.length;){let e=d[k++];try{await z(e)}catch(t){throw Error(e.label+" \xB7 "+t.message)}}}try{await Promise.all([h(),h(),h()]),cancelAnimationFrame(s),v();let e=document.createElement("script");e.src=g,e.onload=()=>URL.revokeObjectURL(g),e.onerror=()=>R("\u041A\u043E\u0434 \u0438\u0433\u0440\u044B"),document.body.append(e)}catch(e){R(e.message)}function R(e){p=!0,E.textContent="\u041E\u0448\u0438\u0431\u043A\u0430 \u0437\u0430\u0433\u0440\u0443\u0437\u043A\u0438 \xB7 "+e;let t=document.createElement("button");t.textContent="\u041F\u043E\u0432\u0442\u043E\u0440\u0438\u0442\u044C",t.onclick=()=>location.reload(),n.append(t)}}C(flightResources,packagedAssets);})();
+</script></html>
