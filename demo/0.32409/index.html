@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>Отряд 003 · Демо 0.32409</title>
+<link rel="icon" href="data:,">
+<style>
+body,canvas{margin:0;display:block;background:#0a1316;color:#e5efeb;overflow:hidden;touch-action:none}
+main{position:fixed;inset:0;display:grid;place-content:center;text-align:center;padding:1rem;font:16px/1.5 system-ui}
+strong{color:#86e1c5;letter-spacing:.1em}p{max-width:35em}progress{width:100%;accent-color:#86e1c5}
+</style>
+<canvas id="canvas"></canvas>
+<main><strong>ОТРЯД 003 · ДЕМО 0.32409</strong>
+<p>Звуковой полигон · Поверните телефон горизонтально</p>
+<progress></progress></main>
+<script src="assets/0dc33647ce5f05305e1801123418b49724abf5b0c3a0a79531cb35fd6de6fe7b.js"></script>
+<script>
+async function loadDemo() {
+    const files = {"assets/opening.mp3":"assets/f068fb979af5363eb007cdb36290cc661e06be970f81a68d0b27ae3c3d30e547.mp3","assets/score-2.mp3":"assets/02b02b584eb514fd4b5c1526d274956217582bef09a0d943fe439644bc8aec0b.mp3","assets/score-3.mp3":"assets/6928890a83c6b212dab7be54a3e2ff6ce55a880b1becc19f74eb40e0b4b98357.mp3","demo.zip":"assets/3a8b3719048f8f6764c230a2cdac9ff07259530b8455b2fc38d29fe934c67048.zip"}
+    const bar = document.querySelector('progress')
+    const engine = new Engine({
+        executable:'assets/e4a43dbae28662b2a68f6136857a94db6695430901515800b9883f6327cb7116', fileSizes:{"assets/f068fb979af5363eb007cdb36290cc661e06be970f81a68d0b27ae3c3d30e547.mp3":2717195,"assets/02b02b584eb514fd4b5c1526d274956217582bef09a0d943fe439644bc8aec0b.mp3":5238325,"assets/6928890a83c6b212dab7be54a3e2ff6ce55a880b1becc19f74eb40e0b4b98357.mp3":1582436,"assets/3a8b3719048f8f6764c230a2cdac9ff07259530b8455b2fc38d29fe934c67048.zip":1124824,"assets/e4a43dbae28662b2a68f6136857a94db6695430901515800b9883f6327cb7116.wasm":43699190,"assets/5b476a9c9ce642c0ee4256436d1bc31d9c38f868aca0f9a8e2a57c18d2dec2a3.js":7298,"assets/347b512529c5dca302093f7b9de6d184dd09d10e9a6fba62cbab098a891b2368.js":3149,"assets/0dc33647ce5f05305e1801123418b49724abf5b0c3a0a79531cb35fd6de6fe7b.js":317225}, args:['--main-pack','demo.zip'],
+        onProgress(current,total) {
+            if (total) { bar.max=total; bar.value=current }
+        },
+        onPrintError(...args) {
+            console.error(...args)
+            window.dispatchEvent(new CustomEvent('taf-error',{detail:args.join(' ').slice(0,512)}))
+        }
+    })
+    const missing = Engine.getMissingFeatures({threads:false})
+    if (missing.length) throw Error(missing.join(', '))
+    await Promise.all([engine.init('assets/e4a43dbae28662b2a68f6136857a94db6695430901515800b9883f6327cb7116'),
+        ...Object.entries(files).map(([path,url])=>engine.preloadFile(url,path))])
+    await engine.start()
+    document.querySelector('main').remove()
+}
+loadDemo().catch(error=>{
+    document.querySelector('main').textContent='Ошибка запуска. ' + error.message
+    console.error(error)
+})
+</script>
+</html>
+
+<!--build:{"version":"0.32409","channel":"demo","files":{"telemetry.json":"44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a","assets/f068fb979af5363eb007cdb36290cc661e06be970f81a68d0b27ae3c3d30e547.mp3":"f068fb979af5363eb007cdb36290cc661e06be970f81a68d0b27ae3c3d30e547","assets/02b02b584eb514fd4b5c1526d274956217582bef09a0d943fe439644bc8aec0b.mp3":"02b02b584eb514fd4b5c1526d274956217582bef09a0d943fe439644bc8aec0b","assets/6928890a83c6b212dab7be54a3e2ff6ce55a880b1becc19f74eb40e0b4b98357.mp3":"6928890a83c6b212dab7be54a3e2ff6ce55a880b1becc19f74eb40e0b4b98357","assets/3a8b3719048f8f6764c230a2cdac9ff07259530b8455b2fc38d29fe934c67048.zip":"3a8b3719048f8f6764c230a2cdac9ff07259530b8455b2fc38d29fe934c67048","assets/e4a43dbae28662b2a68f6136857a94db6695430901515800b9883f6327cb7116.wasm":"e4a43dbae28662b2a68f6136857a94db6695430901515800b9883f6327cb7116","assets/5b476a9c9ce642c0ee4256436d1bc31d9c38f868aca0f9a8e2a57c18d2dec2a3.js":"5b476a9c9ce642c0ee4256436d1bc31d9c38f868aca0f9a8e2a57c18d2dec2a3","assets/347b512529c5dca302093f7b9de6d184dd09d10e9a6fba62cbab098a891b2368.js":"347b512529c5dca302093f7b9de6d184dd09d10e9a6fba62cbab098a891b2368","assets/0dc33647ce5f05305e1801123418b49724abf5b0c3a0a79531cb35fd6de6fe7b.js":"0dc33647ce5f05305e1801123418b49724abf5b0c3a0a79531cb35fd6de6fe7b","index.html":"9f2d198727422e175f63b81f02f222d030b85a1ace30f981dab77d5f3131b5bf"}}-->
