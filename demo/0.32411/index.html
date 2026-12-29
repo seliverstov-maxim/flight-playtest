@@ -1,0 +1,21 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>003 MT · 0.32411</title>
+<body style="background:#081215;color:#acf5e6;font:18px system-ui;padding:6vw"><p>Подготовка многопоточного звука…</p>
+<script>
+async function start(){
+ if(!crossOriginIsolated){
+  const reg=await navigator.serviceWorker.register('./assets/814a7b1de2f377afa38257dbfee7637c2339f349c1086d9f1bf32d0419b4550b.js')
+  const sw=reg.installing||reg.waiting||reg.active
+  await new Promise((resolve,reject)=>{
+   function check(){
+    if(sw.state==='activated')resolve()
+    if(sw.state==='redundant')reject(Error('Service Worker'))
+   }
+   sw.onstatechange=check
+   check()
+  })
+ }
+ location.replace('./assets/f9f16b2d7446efac542150085adf525b9f445696ad9a6e45db4a867bde309676.html'+location.hash)
+}
+start().catch(e=>document.querySelector('p').textContent='Открой в Chrome через HTTPS. Ошибка запуска потоков — '+e.message)
+</script></body></html>
+<!--build:{"version":"0.32411","channel":"demo","files":{"telemetry.json":"44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a","assets/06e279b5d08a8888fc6c670b12d48c0e953bb526429ce521f2e17ec91fc15286.wasm":"06e279b5d08a8888fc6c670b12d48c0e953bb526429ce521f2e17ec91fc15286","assets/347b512529c5dca302093f7b9de6d184dd09d10e9a6fba62cbab098a891b2368.js":"347b512529c5dca302093f7b9de6d184dd09d10e9a6fba62cbab098a891b2368","assets/f068fb979af5363eb007cdb36290cc661e06be970f81a68d0b27ae3c3d30e547.mp3":"f068fb979af5363eb007cdb36290cc661e06be970f81a68d0b27ae3c3d30e547","assets/30eb6752df077e3ac11cbd8de8a08f2cddf2433fb946a6ff9fff5defe7c3cab1.js":"30eb6752df077e3ac11cbd8de8a08f2cddf2433fb946a6ff9fff5defe7c3cab1","assets/9cb53b1942d6f18e0c1f69e78b4a1e1f413cc42692758fb26a4e9d7a46749b7c.js":"9cb53b1942d6f18e0c1f69e78b4a1e1f413cc42692758fb26a4e9d7a46749b7c","assets/00eb69f92f4bc4df212a164ee7f5e2d2e66a7b988f856168cac4d1e0398052c8.zip":"00eb69f92f4bc4df212a164ee7f5e2d2e66a7b988f856168cac4d1e0398052c8","assets/f9f16b2d7446efac542150085adf525b9f445696ad9a6e45db4a867bde309676.html":"f9f16b2d7446efac542150085adf525b9f445696ad9a6e45db4a867bde309676","assets/814a7b1de2f377afa38257dbfee7637c2339f349c1086d9f1bf32d0419b4550b.js":"814a7b1de2f377afa38257dbfee7637c2339f349c1086d9f1bf32d0419b4550b","index.html":"13897632a61371fdbb3746e4e078ca4d89c9cbe5f299bfcebc70f753455b0497"}}-->
