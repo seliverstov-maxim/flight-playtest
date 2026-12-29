@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Отряд 003 · Проверка звука 0.32410</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box} [hidden]{display:none!important}
+:root{color-scheme:dark;--mint:#94f3d9;--dim:#a1b9c1;--line:#294047;--base:#081215;font:14px system-ui;color:#eef6f5;background:var(--base);font-variant-numeric:tabular-nums}
+body{margin:0;overflow:hidden}canvas{display:block;touch-action:none;outline:0}
+main,#menu,#flight{position:fixed;inset:0;z-index:3}
+main{display:grid;place-content:center;background:var(--base);text-align:center;gap:14px}progress{width:100%;accent-color:var(--mint)}
+#menu{background:radial-gradient(ellipse at 12% 0%,#133335,transparent 58%),var(--base);overflow:auto;padding:12px max(16px,env(safe-area-inset-left),env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom))}
+.wrap{max-width:980px;margin:auto;display:grid;gap:12px;min-height:calc(100% - 4px);align-content:center}
+header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+h1,h2,p{margin:0}h1{font-size:clamp(18px,3vw,26px);font-weight:650;letter-spacing:-.03em}h2{font-size:16px}
+small,.tiny,footer{font-size:12px;color:var(--dim)}.tag{font:bold 11px ui-monospace,monospace;letter-spacing:.09em;color:var(--mint)}
+button{cursor:pointer;touch-action:manipulation;min-height:42px;padding:8px 13px;border:1px solid #38585d;background:#112428;border-radius:9px;color:inherit;font:600 14px system-ui}
+button:active{filter:brightness(1.3)}button:disabled{opacity:.5}button.selected,.primary{color:#04211e;background:var(--mint);border-color:var(--mint)}
+.choices{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.choices button{display:grid;text-align:left;gap:3px;padding:10px 12px;background:linear-gradient(140deg,#18393c,#102125);min-height:78px}
+.choices b{font-size:16px} .choices small{font-weight:450}
+.test{display:flex;gap:5px}.test button{padding:7px 10px}
+.panel{padding:12px 14px;background:#0d1d21;border:1px solid var(--line);border-radius:11px}
+table{width:100%;border-collapse:collapse;font-size:13px;text-align:right;white-space:nowrap;margin:5px 0}
+th,td{padding:5px 6px;border-bottom:1px solid var(--line)}th{font-size:11px;font-weight:550;color:var(--dim)}
+:is(td,th):first-child{text-align:left;padding-left:0}td:last-child,th:last-child{padding-right:0}
+td:first-child{color:var(--mint);font-weight:650}tr.latest{background:#183334}.bad{color:#ffc383}#clear{font-size:12px;border:0;background:transparent;color:var(--dim);min-height:28px;padding:4px}
+#flight{pointer-events:none;display:flex;flex-direction:column;justify-content:space-between;padding:7px max(12px,env(safe-area-inset-left),env(safe-area-inset-right))}
+#back{pointer-events:auto;background:#10292e}
+#banner,#meters{background:#071519ed;padding:7px 12px;border-radius:8px;text-align:center;line-height:1.5}
+#banner{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;top:7px}
+#meters{align-self:center;max-width:90vw;font-size:13px;margin-bottom:1px;color:var(--mint)}
+#music{margin:auto;text-align:center}#music b{display:block;font-size:28px;margin:12px}
+#fill{position:absolute;bottom:0;left:0;height:3px;background:var(--mint)}
+#message{color:#ffd69b;font-size:13px}
+@media(max-height:440px) and (orientation:landscape){
+#menu{padding-block:6px}.wrap{gap:6px}.panel{padding:5px 10px}.choices button{min-height:60px;padding:6px 10px;gap:2px}.choices b{font-size:14px}th,td{padding-block:3px}button{min-height:38px}table{margin:2px 0}.tiny,footer,small{font-size:11px}
+}
+@media(max-height:345px) and (orientation:landscape){footer{display:none}.choices button{min-height:42px}.choices small{display:none}td,th{padding-block:2px}}
+@media(max-width:650px) and (orientation:portrait){header{flex-wrap:wrap}.choices{grid-template-columns:1fr 1fr}.choices button{min-height:68px}.wrap{gap:10px}.panel{padding:8px}.wrap>header>div:first-child{width:100%}#menu{padding-inline:10px}table{font-size:11px}th,td{padding:6px 2px}th{font-size:10px}#meters{font-size:11px}#banner{left:auto;right:9px;transform:none;font-size:12px}footer{flex-wrap:wrap}.tiny{font-size:11px}}
+#report{padding:4px 9px;min-height:32px;font-size:12px;color:var(--mint)}
+#menu.summary :is(header,.choices,footer,#clear,#message){display:none}
+#menu.summary h2{font-size:0}
+#menu.summary h2:before{content:"003 / 0.32410";font-size:13px;color:var(--mint)}
+#menu.summary .panel{padding-block:6px}
+#key{display:none;color:var(--mint);font-size:12px;margin:5px 0}
+#menu.summary #key{display:block}
+@media(orientation:landscape) and (max-height:370px){
+ #menu.summary td,#menu.summary th{padding-block:2px;font-size:12px}
+ #menu.summary th{font-size:10px}
+ #menu.summary .tiny{font-size:10px}
+ #menu.summary #key{margin:2px 0;font-size:11px}
+}
+@media(orientation:landscape) and (max-height:290px){
+ #menu.summary td,#menu.summary th{padding-block:1px;font-size:11px}
+ #menu.summary .tiny{display:none}
+}
+@media(orientation:landscape) and (max-width:680px){
+ #menu{padding-inline:7px}.choices{gap:4px}.choices button{padding-inline:5px}.choices b{font-size:13px}
+}
+</style>
+<canvas id="canvas"></canvas>
+<main><strong>ОТРЯД 003　 /　 0.32410</strong><span id="load">Подготовка звукового полигона</span><progress></progress></main>
+<section id="menu" hidden><div class="wrap">
+<header><div><div class="tag">ОТРЯД 003　 /　 0.32410</div><h1>Проверка звука</h1></div>
+<div class="test"><button id="A">A · 50 мс</button><button id="B">B · 90 мс</button></div>
+<button class="primary" id="all">Пройти 01–03 · 36 с</button></header>
+<div class="choices">
+<button data-n="1"><span class="tag">01 · 12 С</span><b>Музыка</b><small>Без полёта и огня</small></button>
+<button data-n="2"><span class="tag">02 · 12 С</span><b>Полёт</b><small>Музыка и ротор</small></button>
+<button data-n="3"><span class="tag">03 · 12 С</span><b>Стрельба</b><small>Две ракеты и очередь</small></button>
+<button data-n="4"><span class="tag">04 · ДО СТОПА</span><b>Вручную</b><small>Свободный полёт</small></button>
+</div>
+<div class="panel">
+<div class="row"><h2>Результаты</h2><small id="device"></small><button id="report">Для скриншота</button><button id="clear">Очистить</button></div>
+<div id="key">A · 50 мс　 B · 90 мс　 /　 01 Музыка　 02 Полёт　 03 Стрельба　 04 Вручную</div>
+<table><thead><tr><th>Тест</th><th>Буфер<br>мс</th><th>FPS</th><th>Кадр ↑<br>мс</th><th>Сбои<br>Godot</th><th>Сумма<br>мс</th><th>Сбой ↑<br>мс</th><th>Браузер<br>раз / мс</th></tr></thead><tbody id="results"></tbody></table>
+<p class="tiny" id="legend"></p>
+</div>
+<div id="message" hidden></div>
+<footer><span>Сравни A и B, затем сделай скриншот. Смена буфера перезапускает игру.</span><span>Данные только в этой вкладке</span></footer>
+</div></section>
+<section id="flight" hidden>
+<div class="row"><button id="back">Стоп</button><div id="banner"></div></div>
+<div id="music" hidden><div class="tag">01　 /　 КОНТРОЛЬ</div><b>Только музыка</b>Слышны ли щелчки или паузы?</div>
+<div id="meters"></div><div id="fill"></div>
+</section>
+<script src="assets/6c3c738d0dea01bdd83d030e66077c82804f7893d525a4b33d2f973784f135fb.js"></script>
+<script>
+const $=id=>document.getElementById(id)
+const mode=location.hash==='#B'?'B':'A', latency=mode==='B'?90:50
+const names=['','Музыка','Полёт','Стрельба','Вручную']
+const storage='taf.audio.32410'
+let saved={},storageOK=true
+try{saved=JSON.parse(sessionStorage.getItem(storage)||'{}')}catch{storageOK=false}
+function save(){
+ try{sessionStorage.setItem(storage,JSON.stringify(saved))}catch{storageOK=false}
+}
+function warn(msg){$('message').textContent=msg;$('message').hidden=!msg}
+function table(last){
+ const body=$('results');body.replaceChildren()
+ const rows=Object.keys(saved).sort()
+ if(!rows.length){
+  const cell=body.insertRow().insertCell();cell.colSpan=8;cell.style.cssText='text-align:center;padding:12px;color:#a1b9c1'
+  cell.textContent='Выбери сцену или запусти три подряд'
+ }
+ for(const key of rows){
+  const r=saved[key],tr=body.insertRow()
+  if(key===last)tr.className='latest'
+  const columns=[key,r.ms,r.fps,r.long,r.count,r.loss,r.max,r.browser]
+  columns.forEach((v,i)=>{const cell=tr.insertCell();cell.textContent=v;if((i===4&&v>0)||(i===7&&r.deviceLoss))cell.className='bad'})
+ }
+ $('report').hidden=!rows.length; $('clear').disabled=!rows.length
+ $('legend').textContent=rows.length?'↑ Максимум за тест. Буфер — фактическая ёмкость. Прочерк — нет данных.':'Поверни телефон горизонтально. Проверь звук на комфортной громкости.'
+ if(!storageOK) warn('Сохранение недоступно. Сделай скриншот перед сменой режима.')
+}
+$('report').onclick=()=>{
+ const full=$('menu').classList.toggle('summary')
+ $('report').textContent=full?'К сценам':'Для скриншота'
+ $('menu').scrollTop=0
+}
+$('clear').onclick=()=>{if(confirm('Удалить результаты всех сцен A и B?')){saved={};save();table()}}
+for(const id of ['A','B']){
+ $(id).classList.toggle('selected',id===mode)
+ $(id).onclick=()=>{if(mode!==id){location.replace('#'+id);location.reload()}}
+}
+let node,ctx,ready=false,active=null,queue=[],serial=0,waiting=false
+function stats(){
+ try{
+  const s=ctx.playbackStats
+  if(s&&Number.isFinite(s.underrunDuration)&&Number.isFinite(s.underrunEvents))return [s.underrunEvents,s.underrunDuration]
+ }catch{}
+ return null
+}
+function show(){
+ if(!ready||!node)return
+ $('device').textContent=(navigator.userAgent.match(/Chrome\/(\d+)/)?.[1]?'Chrome '+RegExp.$1+' · ':'')+ctx.sampleRate+' Гц'
+ $('menu').hidden=false
+ $('flight').hidden=true
+ $('menu').scrollTop=0
+ table()
+ document.querySelector('main').hidden=true
+}
+function fail(msg){
+ if(active) cancel(msg)
+ $('load').textContent=msg
+ warn(msg)
+}
+function cancel(msg){
+ queue=[];waiting=false
+ if(active)node.port.postMessage({cmd:'diagStop'})
+ active=null;lab.command=-1
+ show();warn(msg||'Тест прерван. Предыдущий результат сохранён.')
+}
+function finish(){
+ const r=active
+ if(!r||r.stopping||!r.start)return
+ r.stopping=true
+ r.end=performance.now();r.after=stats()
+ node.port.postMessage({cmd:'diagStop'})
+ lab.command=-1
+ setTimeout(()=>{if(active===r)cancel('Нет ответа от аудиосистемы. Повтори тест.')},1800)
+}
+function result(d){
+ const r=active
+ const ms=n=>Math.round(n*1000/ctx.sampleRate)
+ const delta=r.before&&r.after?[r.after[0]-r.before[0],Math.round(1000*(r.after[1]-r.before[1]))]:null
+ if(!d.frames||!d.peak||r.end-r.start<500){cancel('Слишком короткий тест или нет звука. Повтори.');return}
+ const line={ms:ms(d.capacity),fps:Math.round(r.frames*1000/(r.end-r.start)),long:Math.round(r.long),count:d.count,loss:ms(d.loss),max:ms(d.max),browser:delta?delta.join(' / '):'—',deviceLoss:delta?.[0]>0,shots:r.shots,peak:d.peak,seconds:(r.end-r.start)/1000}
+ saved[r.key]=line;save()
+ active=null
+ if(queue.length){waiting=true;setTimeout(()=>{if(waiting)launch()},500)}
+ else{show();table(r.key)}
+}
+function launch(){
+ waiting=false
+ const n=queue.shift(),key=mode+'0'+n
+ active={id:++serial,n,key,frames:0,long:0,last:0,loss:0,count:0,shots:0}
+ $('menu').hidden=true;$('flight').hidden=false;$('music').hidden=n!==1
+ $('back').textContent=n===4?'Стоп · итог':'В меню'
+ $('meters').textContent='Подготовка…';$('banner').textContent=key+' · '+names[n]
+ $('fill').style.width='0%'
+ lab.command=n
+}
+async function run(list){
+ if(active||waiting)return
+ waiting=true;warn('')
+ try{
+  await ctx.resume()
+  if(!waiting||document.hidden){waiting=false;return}
+  if(ctx.state!=='running')throw Error()
+  queue=list;launch()
+ }catch{waiting=false;warn('Звук приостановлен. Нажми сцену ещё раз.')}
+}
+$('all').onclick=()=>run([1,2,3])
+for(const b of document.querySelectorAll('[data-n]'))b.onclick=()=>run([+b.dataset.n])
+$('back').onclick=()=>active?.n===4?finish():cancel()
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&(active||waiting))cancel('Тест прерван при смене вкладки. Повтори сцену.')})
+window.tafLab={
+ command:0,ready(){ready=true;show()},fail,cancel,
+ attach(n){node=n;ctx=n.context;show()},
+ started(){
+  const r=active;if(!r)return
+  r.start=r.last=performance.now();r.before=stats()
+  node.port.postMessage({cmd:'diagStart',id:r.id})
+ },
+ frame(shots){
+  const r=active
+  if(!r||r.stopping)return
+  const t=performance.now(),dt=t-r.start
+  if(r.frames)r.long=Math.max(r.long,t-r.last)
+  r.frames++;r.last=t;r.shots=shots
+  if(dt>=12000&&r.n!==4){finish();return}
+  if(r.refresh>t)return
+  r.refresh=t+240
+  $('banner').textContent=r.key+' · '+names[r.n]+' · '+(r.n===4?Math.floor(dt/1000):Math.ceil(12-dt/1000))+' с'
+  $('meters').textContent='Сбои Godot · '+r.count+' / '+Math.round(r.loss*1000/ctx.sampleRate)+' мс　 Кадр ↑ '+Math.round(r.long)+' мс'
+  if(r.n!==4)$('fill').style.width=dt/120+'%'
+ },
+ sample(d){
+  const r=active
+  if(!r||d.id!==r.id)return
+  r.loss=d.loss;r.count=d.count
+  if(d.done&&r.stopping)result(d)
+ }
+}
+const lab=window.tafLab
+async function boot(){
+ const files={"assets/opening.mp3":"assets/f068fb979af5363eb007cdb36290cc661e06be970f81a68d0b27ae3c3d30e547.mp3","demo.zip":"assets/8ea6328dadce7fb25db4aa0a35181ea23a721f1a38972ca2ae2707985b719677.zip"}, bar=document.querySelector('progress')
+ const engine=new Engine({executable:'assets/e4a43dbae28662b2a68f6136857a94db6695430901515800b9883f6327cb7116',fileSizes:{"assets/e4a43dbae28662b2a68f6136857a94db6695430901515800b9883f6327cb7116.wasm":43699190,"assets/347b512529c5dca302093f7b9de6d184dd09d10e9a6fba62cbab098a891b2368.js":3149,"assets/f068fb979af5363eb007cdb36290cc661e06be970f81a68d0b27ae3c3d30e547.mp3":2717195,"assets/60fe26aa0c1b5d5334441d1cf7b0b33bd1658a27e0967fc54d174eb0536f4e5d.js":8353,"assets/6c3c738d0dea01bdd83d030e66077c82804f7893d525a4b33d2f973784f135fb.js":317334,"assets/8ea6328dadce7fb25db4aa0a35181ea23a721f1a38972ca2ae2707985b719677.zip":1125169},args:['--audio-output-latency',String(latency),'--main-pack','demo.zip'],
+ onProgress(c,t){if(t){bar.max=t;bar.value=c}},
+ onPrintError(...args){console.error(...args);if(!ready)fail('Ошибка запуска игры') }})
+ const missing=Engine.getMissingFeatures({threads:false})
+ if(missing.length)throw Error(missing.join(', '))
+ await Promise.all([engine.init('assets/e4a43dbae28662b2a68f6136857a94db6695430901515800b9883f6327cb7116'),...Object.entries(files).map(([p,u])=>engine.preloadFile(u,p))])
+ await engine.start()
+ setTimeout(()=>{if(!node||!ready)fail('Не удалось запустить AudioWorklet. Открой в Chrome через HTTPS.')},12000)
+}
+boot().catch(error=>fail(error.message))
+</script>
+</html>
+
+<!--build:{"version":"0.32410","channel":"demo","files":{"telemetry.json":"44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a","assets/e4a43dbae28662b2a68f6136857a94db6695430901515800b9883f6327cb7116.wasm":"e4a43dbae28662b2a68f6136857a94db6695430901515800b9883f6327cb7116","assets/347b512529c5dca302093f7b9de6d184dd09d10e9a6fba62cbab098a891b2368.js":"347b512529c5dca302093f7b9de6d184dd09d10e9a6fba62cbab098a891b2368","assets/f068fb979af5363eb007cdb36290cc661e06be970f81a68d0b27ae3c3d30e547.mp3":"f068fb979af5363eb007cdb36290cc661e06be970f81a68d0b27ae3c3d30e547","assets/60fe26aa0c1b5d5334441d1cf7b0b33bd1658a27e0967fc54d174eb0536f4e5d.js":"60fe26aa0c1b5d5334441d1cf7b0b33bd1658a27e0967fc54d174eb0536f4e5d","assets/6c3c738d0dea01bdd83d030e66077c82804f7893d525a4b33d2f973784f135fb.js":"6c3c738d0dea01bdd83d030e66077c82804f7893d525a4b33d2f973784f135fb","assets/8ea6328dadce7fb25db4aa0a35181ea23a721f1a38972ca2ae2707985b719677.zip":"8ea6328dadce7fb25db4aa0a35181ea23a721f1a38972ca2ae2707985b719677","index.html":"809b8e1b6b8a0b7e56c70dc8abd164bd830f38a8c153d5e90e1bbccb72d8fa07"}}-->
