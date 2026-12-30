@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>Отряд 003 · Полигон 0.32418</title>
+<link rel="icon" href="data:,">
+<style>
+body,canvas{outline:none;margin:0;display:block;background:#0a1316;color:#e5efeb;overflow:hidden;touch-action:none}
+main{position:fixed;inset:0;display:grid;place-content:center;text-align:center;padding:1rem;font:16px/1.5 system-ui}
+strong{color:#86e1c5;letter-spacing:.1em}p{max-width:35em}progress{width:100%;accent-color:#86e1c5}
+</style>
+<canvas id="canvas"></canvas>
+<main><strong>ОТРЯД 003 · ПОЛИГОН 0.32418</strong>
+<p>Держите телефон горизонтально. Сравните A, B и C на одинаковой цели.</p>
+<progress></progress></main>
+<script src="396a5aa709087e11d90a23efa828a18721ee5d66498a885ed92901ae91329b4b.js"></script>
+<script>
+async function loadDemo() {
+    const files = {"demo.zip": "66edcfef9135786f96b46a1aed16e402f20bd18ab1807a29a384c3becce916d4.zip"}
+    const bar = document.querySelector('progress')
+    const engine = new Engine({
+        executable:'06e279b5d08a8888fc6c670b12d48c0e953bb526429ce521f2e17ec91fc15286', fileSizes:{"telemetry.json": 2, "396a5aa709087e11d90a23efa828a18721ee5d66498a885ed92901ae91329b4b.js": 370654, "06e279b5d08a8888fc6c670b12d48c0e953bb526429ce521f2e17ec91fc15286.wasm": 41848195, "347b512529c5dca302093f7b9de6d184dd09d10e9a6fba62cbab098a891b2368.js": 3149, "5b476a9c9ce642c0ee4256436d1bc31d9c38f868aca0f9a8e2a57c18d2dec2a3.js": 7298, "66edcfef9135786f96b46a1aed16e402f20bd18ab1807a29a384c3becce916d4.zip": 1048884}, args:['--main-pack','demo.zip'],
+        onProgress(current,total) {
+            if (total) { bar.max=total; bar.value=current }
+        },
+        onPrintError(...args) {
+            console.error(...args)
+            window.dispatchEvent(new CustomEvent('taf-error',{detail:args.join(' ').slice(0,512)}))
+        }
+    })
+    const missing = Engine.getMissingFeatures({threads:true})
+    if (missing.length) throw Error(missing.join(', '))
+    await Promise.all([engine.init('06e279b5d08a8888fc6c670b12d48c0e953bb526429ce521f2e17ec91fc15286'),
+        ...Object.entries(files).map(([path,url])=>engine.preloadFile(url,path))])
+    await engine.start()
+    document.querySelector('main').remove()
+}
+loadDemo().catch(error=>{
+    document.querySelector('main').textContent='Ошибка запуска. ' + error.message
+    console.error(error)
+})
+</script>
+</html>

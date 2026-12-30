@@ -1,0 +1,25 @@
+<!doctype html><html lang="ru"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Отряд 003</title><link rel="icon" href="data:,">
+<body style="background:#0a1316;color:#86e1c5;font:18px system-ui;padding:6vw">
+<p>Подготовка игры…</p>
+<script>
+async function start() {
+    if (!crossOriginIsolated) {
+        const reg = await navigator.serviceWorker.register('./assets/8347aea1409e46e032cbf3b2d892c89773790e881896bd9f50ebfc473e401b3e.js')
+        const sw = reg.installing || reg.waiting || reg.active
+        await new Promise((resolve, reject) => {
+            function check() {
+                if (sw.state === 'activated') resolve()
+                if (sw.state === 'redundant') reject(Error('Service Worker'))
+            }
+            sw.onstatechange = check
+            check()
+        })
+    }
+    location.replace('./assets/7f4f875fc5da9f079a8cf9fe9502b9291ccd67026af7aa4eb16d09712b1cb0f0.html' + location.search + location.hash)
+}
+start().catch(e => document.querySelector('p').textContent =
+    'Открой игру через HTTPS в браузере с поддержкой потоков. ' + e.message)
+</script></body></html>
+<!--build:{"version":"0.32418","channel":"demo","files":{"telemetry.json":"44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a","assets/396a5aa709087e11d90a23efa828a18721ee5d66498a885ed92901ae91329b4b.js":"396a5aa709087e11d90a23efa828a18721ee5d66498a885ed92901ae91329b4b","assets/06e279b5d08a8888fc6c670b12d48c0e953bb526429ce521f2e17ec91fc15286.wasm":"06e279b5d08a8888fc6c670b12d48c0e953bb526429ce521f2e17ec91fc15286","assets/347b512529c5dca302093f7b9de6d184dd09d10e9a6fba62cbab098a891b2368.js":"347b512529c5dca302093f7b9de6d184dd09d10e9a6fba62cbab098a891b2368","assets/5b476a9c9ce642c0ee4256436d1bc31d9c38f868aca0f9a8e2a57c18d2dec2a3.js":"5b476a9c9ce642c0ee4256436d1bc31d9c38f868aca0f9a8e2a57c18d2dec2a3","assets/66edcfef9135786f96b46a1aed16e402f20bd18ab1807a29a384c3becce916d4.zip":"66edcfef9135786f96b46a1aed16e402f20bd18ab1807a29a384c3becce916d4","assets/7f4f875fc5da9f079a8cf9fe9502b9291ccd67026af7aa4eb16d09712b1cb0f0.html":"7f4f875fc5da9f079a8cf9fe9502b9291ccd67026af7aa4eb16d09712b1cb0f0","assets/8347aea1409e46e032cbf3b2d892c89773790e881896bd9f50ebfc473e401b3e.js":"8347aea1409e46e032cbf3b2d892c89773790e881896bd9f50ebfc473e401b3e","index.html":"d4f7ecd26cdc8904dacd69075044efb9c7158c9e1170957c2dc3f385c6a12278"}}-->
