@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>Отряд 003 · Демо 0.32466</title>
+<link rel="icon" href="data:,">
+<style>
+body,canvas{margin:0;display:block;background:#0a1316;color:#e5efeb;overflow:hidden;touch-action:none}
+main{position:fixed;inset:0;display:grid;place-content:center;text-align:center;padding:1rem;font:16px/1.5 system-ui}
+strong{color:#86e1c5;letter-spacing:.1em}p{max-width:35em}progress{width:100%;accent-color:#86e1c5}
+</style>
+<canvas id="canvas"></canvas>
+<main><strong>ОТРЯД 003 · ДЕМО 0.32466</strong>
+<p>Запись остаётся на устройстве.</p>
+<progress></progress></main>
+<script src="03614b2e51dc9329ffd228df8c1841af6b73cffb00aa4a73573ff1329d9729c7.js"></script>
+<script>
+async function loadDemo() {
+    const files = {"assets/opening.mp3": "f068fb979af5363eb007cdb36290cc661e06be970f81a68d0b27ae3c3d30e547.mp3", "assets/score-2.mp3": "02b02b584eb514fd4b5c1526d274956217582bef09a0d943fe439644bc8aec0b.mp3", "assets/score-3.mp3": "6928890a83c6b212dab7be54a3e2ff6ce55a880b1becc19f74eb40e0b4b98357.mp3", "demo.zip": "fdf4fa394a25e37ed48f1cc67cadf01f84e80d9b67194280bb098fb6f44861c8.zip"}
+    const demo = true
+    const prefix = demo && location.pathname.includes('/demo/0.32466/assets/') ? '../../assets/' : ''
+    const executable = prefix + '06e279b5d08a8888fc6c670b12d48c0e953bb526429ce521f2e17ec91fc15286'
+    const fileSizes = {}
+    for (const [name, size] of Object.entries({"f068fb979af5363eb007cdb36290cc661e06be970f81a68d0b27ae3c3d30e547.mp3": 2717195, "02b02b584eb514fd4b5c1526d274956217582bef09a0d943fe439644bc8aec0b.mp3": 5238325, "6928890a83c6b212dab7be54a3e2ff6ce55a880b1becc19f74eb40e0b4b98357.mp3": 1582436, "fdf4fa394a25e37ed48f1cc67cadf01f84e80d9b67194280bb098fb6f44861c8.zip": 27709964, "06e279b5d08a8888fc6c670b12d48c0e953bb526429ce521f2e17ec91fc15286.wasm": 41848195, "5b476a9c9ce642c0ee4256436d1bc31d9c38f868aca0f9a8e2a57c18d2dec2a3.js": 7298, "347b512529c5dca302093f7b9de6d184dd09d10e9a6fba62cbab098a891b2368.js": 3149, "03614b2e51dc9329ffd228df8c1841af6b73cffb00aa4a73573ff1329d9729c7.js": 371137})) fileSizes[prefix + name] = size
+    const bar = document.querySelector('progress')
+    const engine = new Engine({
+        executable, fileSizes, args:['--audio-output-latency','60','--main-pack','demo.zip'],
+        onProgress(current,total) {
+            if (total) { bar.max=total; bar.value=current }
+        },
+        onPrintError(...args) {
+            console.error(...args)
+            window.dispatchEvent(new CustomEvent('taf-error',{detail:args.join(' ').slice(0,512)}))
+        }
+    })
+    const missing = Engine.getMissingFeatures({threads:true})
+    if (missing.length) throw Error(missing.join(', '))
+    const required = Object.entries(files).filter(([path]) => !demo || !path.endsWith('.mp3'))
+    await Promise.all([engine.init(executable),
+        ...required.map(([path,url])=>engine.preloadFile(prefix + url,path))])
+    if (demo) {
+        window.tafMusic = {
+            async load(playlist, ready) {
+                for (const path of JSON.parse(playlist)) {
+                    const controller = new AbortController()
+                    const timeout = setTimeout(() => controller.abort(), 60000)
+                    try {
+                        const url = files[path]
+                        if (!url) throw Error('Missing track')
+                        const response = await fetch(prefix + url, {signal:controller.signal})
+                        if (!response.ok) throw Error('HTTP ' + response.status)
+                        const bytes = await response.arrayBuffer()
+                        if (bytes.byteLength !== fileSizes[prefix + url]) throw Error('Incomplete track')
+                        engine.copyToFS(path, bytes)
+                        ready()
+                    } catch (error) {
+                        console.warn('Music unavailable', path, error)
+                    } finally {
+                        clearTimeout(timeout)
+                    }
+                }
+            }
+        }
+    }
+    await engine.start()
+    document.querySelector('main').remove()
+}
+loadDemo().catch(error=>{
+    document.querySelector('main').textContent='Ошибка запуска. ' + error.message
+    console.error(error)
+})
+</script>
+</html>

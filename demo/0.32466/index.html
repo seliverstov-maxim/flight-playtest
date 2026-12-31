@@ -1,0 +1,25 @@
+<!doctype html><html lang="ru"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Отряд 003</title><link rel="icon" href="data:,">
+<body style="background:#0a1316;color:#86e1c5;font:18px system-ui;padding:6vw">
+<p>Подготовка игры…</p>
+<script>
+async function start() {
+    if (!crossOriginIsolated) {
+        const reg = await navigator.serviceWorker.register('./assets/8347aea1409e46e032cbf3b2d892c89773790e881896bd9f50ebfc473e401b3e.js')
+        const sw = reg.installing || reg.waiting || reg.active
+        await new Promise((resolve, reject) => {
+            function check() {
+                if (sw.state === 'activated') resolve()
+                if (sw.state === 'redundant') reject(Error('Service Worker'))
+            }
+            sw.onstatechange = check
+            check()
+        })
+    }
+    location.replace('./assets/05d418a817534282d8541ddb38fdd005abde57f5ae1db4eb1b01f4ed34219767.html' + location.search + location.hash)
+}
+start().catch(e => document.querySelector('p').textContent =
+    'Открой игру через HTTPS в браузере с поддержкой потоков. ' + e.message)
+</script></body></html>
+<!--build:{"version":"0.32466","channel":"demo","files":{"assets/f068fb979af5363eb007cdb36290cc661e06be970f81a68d0b27ae3c3d30e547.mp3":"f068fb979af5363eb007cdb36290cc661e06be970f81a68d0b27ae3c3d30e547","assets/02b02b584eb514fd4b5c1526d274956217582bef09a0d943fe439644bc8aec0b.mp3":"02b02b584eb514fd4b5c1526d274956217582bef09a0d943fe439644bc8aec0b","assets/6928890a83c6b212dab7be54a3e2ff6ce55a880b1becc19f74eb40e0b4b98357.mp3":"6928890a83c6b212dab7be54a3e2ff6ce55a880b1becc19f74eb40e0b4b98357","assets/fdf4fa394a25e37ed48f1cc67cadf01f84e80d9b67194280bb098fb6f44861c8.zip":"fdf4fa394a25e37ed48f1cc67cadf01f84e80d9b67194280bb098fb6f44861c8","telemetry.json":"44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a","assets/06e279b5d08a8888fc6c670b12d48c0e953bb526429ce521f2e17ec91fc15286.wasm":"06e279b5d08a8888fc6c670b12d48c0e953bb526429ce521f2e17ec91fc15286","assets/5b476a9c9ce642c0ee4256436d1bc31d9c38f868aca0f9a8e2a57c18d2dec2a3.js":"5b476a9c9ce642c0ee4256436d1bc31d9c38f868aca0f9a8e2a57c18d2dec2a3","assets/347b512529c5dca302093f7b9de6d184dd09d10e9a6fba62cbab098a891b2368.js":"347b512529c5dca302093f7b9de6d184dd09d10e9a6fba62cbab098a891b2368","assets/03614b2e51dc9329ffd228df8c1841af6b73cffb00aa4a73573ff1329d9729c7.js":"03614b2e51dc9329ffd228df8c1841af6b73cffb00aa4a73573ff1329d9729c7","assets/05d418a817534282d8541ddb38fdd005abde57f5ae1db4eb1b01f4ed34219767.html":"05d418a817534282d8541ddb38fdd005abde57f5ae1db4eb1b01f4ed34219767","assets/8347aea1409e46e032cbf3b2d892c89773790e881896bd9f50ebfc473e401b3e.js":"8347aea1409e46e032cbf3b2d892c89773790e881896bd9f50ebfc473e401b3e","index.html":"38b1e89856ef6cf7700436ed7f5427e123a8dd85de88694cae51301460edabc8"},"sharedAssets":true}-->
